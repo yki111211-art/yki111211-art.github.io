@@ -1098,7 +1098,12 @@
   }
 
   function mdTableHtml(rows) {
-    const cells = rows.map(r => r.split('|').map(c => c.trim()));
+    const cells = rows.map(r => {
+      const arr = r.split('|').map(c => c.trim());
+      if (arr.length && arr[0] === '') arr.shift();
+      if (arr.length && arr[arr.length - 1] === '') arr.pop();
+      return arr;
+    });
     const head = cells[0] || [];
     let html = '<table><thead><tr>' + head.map(c => '<th>' + mdInline(c) + '</th>').join('') + '</tr></thead><tbody>';
     for (let i = 1; i < cells.length; i++) {
@@ -1204,6 +1209,23 @@ body{margin:0;padding:28px 16px 60px;background:var(--bg);color:var(--ink);
     ].join('\n');
   }
 
+  /* AI가 <html> 없이 본문 조각(표·목록)만 준 경우에도 바로 열리는 문서로 만든다. */
+  function wrapLooseHtml(title, content) {
+    return [
+      '<!DOCTYPE html>',
+      '<html lang="ko"><head><meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width,initial-scale=1">',
+      '<title>' + esc(title) + '</title>',
+      '<style>' + DOC_CSS + '</style></head><body>',
+      '<article class="doc">',
+      '<h1>' + esc(title) + '</h1>',
+      '<div class="meta">연경 오피스 · ' + esc(todayLabel()) + '</div>',
+      String(content || ''),
+      '<div class="foot">연경 오피스에서 만든 문서입니다.</div>',
+      '</article></body></html>'
+    ].join('\n');
+  }
+
   /* 태그 하나를 실제 저장할 파일 내용으로 바꾼다. */
   function buildGeneratedFile(f, byName) {
     const body = String(f.body || '').slice(0, RESULT.maxChars);
@@ -1216,8 +1238,19 @@ body{margin:0;padding:28px 16px 60px;background:var(--bg);color:var(--ink);
       mime = 'text/html';
     } else {
       name = safeFileName(f.name, 'txt');
-      mime = MIME_BY_EXT[extOf(name)] || 'text/plain';
-      content = body;
+      const ext = extOf(name);
+      mime = MIME_BY_EXT[ext] || 'text/plain';
+      if (ext === 'html' || ext === 'htm') {
+        let html = body.replace(/<script[\s\S]*?<\/script>/gi, '');
+        const title = name.replace(/\.[A-Za-z0-9]{2,5}$/, '');
+        if (!/<html[\s>]/i.test(html)) html = wrapLooseHtml(title, html);
+        else if (!/<meta[^>]+charset/i.test(html)) {
+          html = html.replace(/<head[^>]*>/i, m => m + '<meta charset="utf-8">');
+        }
+        content = html;
+      } else {
+        content = body;
+      }
     }
     size = new TextEncoder().encode(content).length;
     if (size > 700000) return null;   // 너무 큰 결과물은 저장하지 않는다
