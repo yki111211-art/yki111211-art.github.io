@@ -16,7 +16,7 @@ GitHub Pages로 배포됩니다.
 ```
 
 - 프록시 주소(v26부터): `https://script.google.com/macros/s/AKfycby0qVEli88-lbeHjvbs9eRhdhiOHNXd8GKs8AStmuPJONqIfB43x4jljLtTNo4ylbMr/exec`
-  (Google Apps Script 프로젝트 `yeonkyung-office-proxy`, scriptId `1fFB04VvLoKTXKXClU91Qb5UbOVIm2GvyhM5_v5O1jAUmJfponZQk4ert`, 배포 버전 **v5 = v27**)
+  (Google Apps Script 프로젝트 `yeonkyung-office-proxy`, scriptId `1fFB04VvLoKTXKXClU91Qb5UbOVIm2GvyhM5_v5O1jAUmJfponZQk4ert`, 배포 버전 **v6 = v27**)
   - v25 이전에는 Cloudflare Worker `https://yk-gemini.yeonkyung-office.workers.dev/` 를 썼지만,
     **베트남 통신사 망에서 `workers.dev` 가 차단**되어 `script.google.com` 으로 옮겼습니다.
   - Apps Script 는 CORS preflight(OPTIONS)를 받지 않으므로, 앱은 `Content-Type: text/plain;charset=UTF-8` 로 POST합니다.
