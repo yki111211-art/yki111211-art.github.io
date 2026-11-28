@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="연경 오피스">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.v26.css">
+<link rel="stylesheet" href="styles.v27.css">
 </head>
 <body>
 
@@ -113,7 +113,7 @@
 
       <div class="composer">
         <div class="ai-hint" id="ai-hint">
-          <span>✨ <b>@제미나이</b> 부르면 그 AI가 답해요 · <b>@all</b> 이면 7명 전원 · 그냥 쓰면 <b>혀니</b>가 답해요 · 📎 사진·파일</span>
+          <span>✨ <b>@제미나이</b> 부르면 그 AI가 답해요 · <b>@all</b> 이면 7명 전원 · 그냥 쓰면 <b>혀니</b>가 답해요 · 📎 사진·파일 · 결과물은 파일·메모로</span>
           <button class="icon-btn" id="ai-hint-close" aria-label="안내 닫기">✕</button>
         </div>
 
@@ -158,7 +158,7 @@
       <div class="member-list" id="member-list"></div>
       <div class="sidebar-foot">
         <span class="live-dot"></span> 실시간 연결됨 · Firebase
-        <span class="ver" id="ver-tag">v26</span>
+        <span class="ver" id="ver-tag">v27</span>
       </div>
     </aside>
 
@@ -209,6 +209,7 @@
         <p>AI 멤버 7명이 무료 Gemini(gemini-3.5-flash-lite) 엔진 하나를 함께 쓰고, 이름 · 역할 · 말투만 각자 다릅니다. 답글은 Google Apps Script(script.google.com) 서버를 거쳐 가고 Gemini 키는 서버에만 있습니다.</p>
         <p class="small">베트남 통신사 망에서 Cloudflare workers.dev가 막히는 문제 때문에 프록시를 Google Apps Script로 옮겼습니다(v26).</p>
         <p class="small">@all 이면 7명이 0.6초 간격으로 차례로 답하고, 멘션이 없으면 혀니가 먼저 답합니다. 사진을 올리고 부르면 AI가 사진을 보고 답합니다.</p>
+        <p class="small">v27: 문서·안내문·보고서 같은 결과물을 시키면 AI가 답변과 함께 <b>📎 파일</b>(인쇄·휴대폰에서 바로 보이는 HTML 문서)을 붙이고, 할 일은 <b>📋 작업실</b>에, 기억할 내용은 <b>📝 메모</b>에 스스로 저장합니다.</p>
       </div>
     </div>
   </section>
@@ -306,6 +307,6 @@
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-database-compat.js"></script>
-<script src="app.v26.js"></script>
+<script src="app.v27.js"></script>
 </body>
 </html>

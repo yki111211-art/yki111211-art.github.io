@@ -11,12 +11,12 @@ GitHub Pages로 배포됩니다.
 ## AI 자동응답 구조
 
 ```
-브라우저(app.v26.js)  ──POST──▶  Google Apps Script(프록시)  ──▶  Google Gemini API
-   멘션 감지·답글저장               API 키 보관·페르소나 주입        gemini-3.5-flash-lite (무료 등급)
+브라우저(app.v27.js)  ──POST──▶  Google Apps Script(프록시)  ──▶  Google Gemini API
+   멘션 감지·답글저장               API 키 보관·페르소나·결과물 태그    gemini-3.5-flash-lite (무료 등급)
 ```
 
-- 프록시 주소(v26): `https://script.google.com/macros/s/AKfycby0qVEli88-lbeHjvbs9eRhdhiOHNXd8GKs8AStmuPJONqIfB43x4jljLtTNo4ylbMr/exec`
-  (Google Apps Script 프로젝트 `yeonkyung-office-proxy`, scriptId `1fFB04VvLoKTXKXClU91Qb5UbOVIm2GvyhM5_v5O1jAUmJfponZQk4ert`, 배포 v4, 액세스 "모든 사용자")
+- 프록시 주소(v26부터): `https://script.google.com/macros/s/AKfycby0qVEli88-lbeHjvbs9eRhdhiOHNXd8GKs8AStmuPJONqIfB43x4jljLtTNo4ylbMr/exec`
+  (Google Apps Script 프로젝트 `yeonkyung-office-proxy`, scriptId `1fFB04VvLoKTXKXClU91Qb5UbOVIm2GvyhM5_v5O1jAUmJfponZQk4ert`, 배포 버전 **v5 = v27**)
   - v25 이전에는 Cloudflare Worker `https://yk-gemini.yeonkyung-office.workers.dev/` 를 썼지만,
     **베트남 통신사 망에서 `workers.dev` 가 차단**되어 `script.google.com` 으로 옮겼습니다.
   - Apps Script 는 CORS preflight(OPTIONS)를 받지 않으므로, 앱은 `Content-Type: text/plain;charset=UTF-8` 로 POST합니다.
@@ -38,7 +38,21 @@ GitHub Pages로 배포됩니다.
 
 - `index.html` 의 `styles.css?v=`, `app.js?v=` 숫자를 올려야 브라우저 캐시가 갱신됩니다.
 - GitHub Pages 는 HTML 을 몇 분간 캐시하므로, 배포 직후에는 새로고침을 한 번 해야 합니다.
-- v26부터는 파일명에 버전을 넣습니다(`styles.v26.css`, `app.v26.js`) — 캐시 꼬임 방지.
+- v26부터는 파일명에 버전을 넣습니다(`styles.v27.css`, `app.v27.js`) — 캐시 꼬임 방지.
+
+## v27 기능 — AI 결과물 자동 첨부 · 작업실 · 메모
+
+AI에게 문서·초안·표·보고서·체크리스트·안내문 같은 결과물을 시키면, 답변에 아래 태그를 붙여 돌려준다.
+(태그 지시는 프록시 `Code.gs` 의 `RESULT_RULES`, 해석은 `app.v27.js` 의 `parseAiOutput` / `saveAiResults`)
+
+- `[[DOC:제목]]본문[[/DOC]]` → 본문(마크다운)을 인쇄·모바일 친화 HTML로 감싸 `제목.html` 로 `files/<id>` 에 저장하고,
+  AI 메시지에 `{ kind:'file' }` 첨부로 달아 말풍선 📎 카드에서 바로 다운로드(휴대폰은 새 탭에서 열림).
+- `[[FILE:이름.txt]]내용[[/FILE]]` → 확장자에 맞는 MIME(`.txt .md .csv .html .json`)로 그대로 저장.
+- `[[TASK:할 일|담당자id]]` → `tasks/<id>` 에 `status:'todo'` 로 등록(작업실 탭).
+- `[[MEMO:내용]]` → `memos/<id>` 에 저장(메모 탭).
+- 태그는 말풍선에서 지우고, 대신 `(📎 제목.html 파일 첨부 · 📋 작업실에 등록: … · 📝 메모에 저장)` 안내를 남긴다.
+- AI 메시지에는 태그 원문이 `raw` 로 따로 저장되어, 다음 대화에서 AI가 자기 문서 내용을 기억하고 이어서 고칠 수 있다.
+- 같은 할 일·메모는 10분 안에 중복 저장하지 않는다(`RESULT.dupWindowMs`).
 
 ## v21 기능 요약
 
