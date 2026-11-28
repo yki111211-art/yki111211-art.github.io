@@ -324,12 +324,15 @@
   }
 
   function dataUrlToBlob(d) {
-    const m = /^data:([^;,]+)?(;base64)?,([\s\S]*)$/.exec(String(d || ''));
+    // "data:text/html;charset=utf-8;base64,..." 처럼 파라미터가 붙은 data URL도 읽는다.
+    const m = /^data:([^,]*),([\s\S]*)$/.exec(String(d || ''));
     if (!m) return null;
-    const mime = m[1] || 'application/octet-stream';
-    const body = m[3] || '';
+    const meta = m[1] || '';
+    const isB64 = /;base64$/i.test(meta);
+    const mime = (meta.split(';')[0] || '').trim() || 'application/octet-stream';
+    const body = m[2] || '';
     try {
-      if (m[2]) {
+      if (isB64) {
         const bin = atob(body);
         const arr = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
