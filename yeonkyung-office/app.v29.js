@@ -2199,6 +2199,13 @@ body{margin:0;padding:28px 16px 60px;background:var(--bg);color:var(--ink);
     attachMembers();      // 로그인 화면에 쓸 이름·역할만 먼저 받아 둔다(공개)
 
     auth.onAuthStateChanged(user => {
+      // v28 까지 쓰던 익명 세션이 남아 있으면 정리하고 출입문으로 보낸다.
+      if (user && (user.isAnonymous || (user.email || '') !== DOOR.email)) {
+        trace.push('stale auth → signOut');
+        state.authed = false;
+        try { auth.signOut(); } catch (e) {}
+        return;
+      }
       state.authed = !!user;
       trace.push('auth ' + (user ? 'in' : 'out'));
       if (user) { openOffice(); return; }
