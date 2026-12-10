@@ -8,6 +8,25 @@ GitHub Pages로 배포됩니다.
 - 멤버별 접속 링크와 PIN, 멤버 추가·수정
 - **AI 멤버 자동응답** — `@제미나이`처럼 부르면 그 멤버가 방에 실제로 답글을 남깁니다.
 
+
+## v29 (2026-12-10) — 오피스 잠금 (중요)
+
+- **주소가 바뀌었습니다**: `https://yki111211-art.github.io/yeonkyung-office/?m=yeonkyung&pin=1221`
+  (Cloudflare `yeonkyung-office.pages.dev` 는 v28 그대로 남아 있고, 잠금 뒤로는 DB 를 읽지 못해 동작하지 않습니다.)
+- **인증**: 익명 로그인 → 오피스 전용 Firebase 계정 1개(`office@yeonkyung-office.app`)로 로그인.
+  - 비밀번호(출입키)는 Apps Script 프록시 스크립트 속성 `DOOR_KEY` 에만 있고 앱 소스·DB 어디에도 없습니다.
+  - 앱은 PIN(1221 등)을 `POST {action:"door", pin}` 로 프록시에 보내고, PIN 이 맞을 때만 출입키를 받아
+    `signInWithEmailAndPassword` 로 로그인합니다. 하루 시도 상한 `DOOR_DAILY_LIMIT`=60회(전역).
+  - 허용 PIN 목록: 프록시 속성 `DOOR_PINS` (기본 `1221,1004,2401~2406`). 멤버 PIN 을 바꾸면 여기도 함께 고쳐야 새 PIN 으로 열립니다.
+- **DB 규칙**(루트 차단): `.read/.write=false`, `members`(이름·역할만) 공개 읽기, 그 밖의 `pins·rooms·tasks·memos·files·presence·typing·claims·meta` 는
+  `auth.uid === 'hVQkxvIUc4aDe5ERQejzcwllW5b2'`(오피스 계정)만 읽고 씁니다.
+- **데이터 변경**: 멤버 PIN 은 `members/<id>/pin` → `pins/<id>` 로 옮겼습니다(공개 `members` 에 PIN 이 남지 않게).
+- **세션**: v28 익명 세션이 남아 있으면 앱이 자동으로 로그아웃시키고 PIN 을 묻습니다(`stale auth → signOut`).
+- 계정 UID·출입키를 잃으면: 프록시 `doorOpen_` 이 계정을 다시 만들지 않으므로(key_mismatch) Firebase 콘솔에서 해당 계정을 삭제하면
+  다음 `door` 호출 때 속성의 `DOOR_KEY` 로 새로 만들어집니다.
+- 프록시 배포(Apps Script): `scriptId 1fFB04VvLoKTXKXClU91Qb5UbOVIm2GvyhM5_v5O1jAUmJfponZQk4ert`, 배포 **버전 9** =
+  `https://script.google.com/macros/s/AKfycby0qVEli88-lbeHjvbs9eRhdhiOHNXd8GKs8AStmuPJONqIfB43x4jljLtTNo4ylbMr/exec`
+
 ## AI 자동응답 구조
 
 ```
