@@ -516,15 +516,19 @@
   function tryPin() {
     const m = state.members[state.pendingId];
     trace.push('tryPin ' + state.pendingId + ' ' + (m ? 'found' : 'missing') + ' authed=' + state.authed);
-    if (!m) return showLogin();
     const val = (el('pin-input').value || '').trim();
     if (!val) return showPinError('PIN을 입력해 주세요.');
     if (state.doorBusy) return;
 
     // 이미 오피스가 열려 있으면 PIN 만 맞춰 본다(멤버 바꾸기).
-    if (state.authed) {
+    if (state.authed && m) {
       if (val === pinOf(m.id)) { localStorage.setItem(LS_ID, m.id); enterApp(m.id); }
       else showPinError(DOOR_MSG.bad_pin);
+      return;
+    }
+    // 이미 열려 있는데 멤버만 안 고른 경우 → 멤버 목록으로
+    if (state.authed && !m) {
+      loadPins().then(() => { state.booted = false; resolveInitialScreen(); });
       return;
     }
 
@@ -534,8 +538,12 @@
     unlockOffice(val)
       .then(() => loadPins())
       .then(() => {
-        if (val === pinOf(m.id)) { localStorage.setItem(LS_ID, m.id); enterApp(m.id); }
-        else showPinError(DOOR_MSG.bad_pin);
+        const me = state.members[state.pendingId];
+        if (me && val === pinOf(me.id)) { localStorage.setItem(LS_ID, me.id); enterApp(me.id); return; }
+        // PIN 은 맞았지만 아직 멤버를 고르지 않은 경우(잠금 화면) → 멤버 목록
+        if (!state.list.length) return;
+        if (me) showPinError(DOOR_MSG.bad_pin);
+        else { state.booted = false; resolveInitialScreen(); }
       })
       .catch(err => showPinError(String((err && err.message) || DOOR_MSG.server)))
       .then(() => { state.doorBusy = false; });
@@ -2238,13 +2246,7 @@ body{margin:0;padding:28px 16px 60px;background:var(--bg);color:var(--ink);
           showLogin(urlM && state.members[urlM] ? urlM : null);
           showPinError(msg);
         } else {
-          // 멤버 목록이 아직/규칙 때문에 없을 때 — PIN 다시 입력 화면
-          screen = 'login'; hideAll(); el('login').classList.remove('hidden');
-          el('login-grid').innerHTML = '';
-          el('pin-name').textContent = '오피스';
-          el('pin-role').textContent = '';
-          el('pin-avatar').textContent = '🔒';
-          showStep('pin');
+          showPinOnly(urlM);
           showPinError(msg);
         }
       });
@@ -2252,7 +2254,22 @@ body{margin:0;padding:28px 16px 60px;background:var(--bg);color:var(--ink);
 
   function showLoginWhenReady(urlM) {
     if (state.list.length) { showLogin(urlM && state.members[urlM] ? urlM : null); return; }
-    setTimeout(() => showLoginWhenReady(urlM), 400);
+    showPinOnly(urlM);
+  }
+
+  /* 멤버 목록은 오피스 계정으로 들어온 뒤에만 보이므로, 잠금 상태에서는 PIN 칸부터 보여 준다. */
+  function showPinOnly(urlM) {
+    screen = 'login'; hideAll(); el('login').classList.remove('hidden');
+    el('login-grid').innerHTML = '';
+    el('pin-avatar').textContent = '🔒';
+    el('pin-avatar').style.setProperty('--c', '#b0641f');
+    el('pin-name').textContent = '연경 오피스';
+    el('pin-role').textContent = 'PIN 을 입력하면 열립니다';
+    el('pin-input').value = '';
+    el('pin-hint').textContent = 'PIN을 입력하시면 오피스가 열립니다.';
+    state.pendingId = null;
+    showStep('pin');
+    setTimeout(() => el('pin-input').focus(), 80);
   }
 
   /* ── 화면 크기 · 입력 힌트 ─────────────────────── */
